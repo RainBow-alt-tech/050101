@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}智能教育系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-graduation-cap me-2"></i>智能教育系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.courses') }}">课程中心</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_teacher() %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('teacher.dashboard') }}">教师工作台</a>
+                            </li>
+                        {% elif current_user.is_student() %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('student.dashboard') }}">学习中心</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>
+                                {{ current_user.name or current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                {% if current_user.is_teacher() %}
+                                    <li><a class="dropdown-item" href="{{ url_for('teacher.profile') }}"><i class="fas fa-user me-2"></i>个人中心</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('teacher.courses') }}"><i class="fas fa-book me-2"></i>我的课程</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('teacher.assignments') }}"><i class="fas fa-tasks me-2"></i>作业管理</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('teacher.quizzes') }}"><i class="fas fa-clipboard-list me-2"></i>测验管理</a></li>
+                                {% else %}
+                                    <li><a class="dropdown-item" href="{{ url_for('student.profile') }}"><i class="fas fa-user me-2"></i>个人中心</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.my_courses') }}"><i class="fas fa-book me-2"></i>我的课程</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.assignments') }}"><i class="fas fa-tasks me-2"></i>我的作业</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.quizzes') }}"><i class="fas fa-clipboard-list me-2"></i>我的测验</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.wrong_questions') }}"><i class="fas fa-exclamation-circle me-2"></i>错题本</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('analysis.student_analysis') }}"><i class="fas fa-chart-line me-2"></i>学习分析</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                            </ul>
+                        </li>
+                        {% if current_user.is_student() %}
+                            {% set unread_count = current_user.notifications.filter_by(is_read=False).count() %}
+                            {% if unread_count > 0 %}
+                                <li class="nav-item">
+                                    <a class="nav-link position-relative" href="{{ url_for('student.notifications') }}">
+                                        <i class="fas fa-bell"></i>
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                            {{ unread_count }}
+                                        </span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">登录</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.register') }}">注册</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark text-light py-4 mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-graduation-cap me-2"></i>智能教育系统</h5>
+                    <p class="text-muted">基于人工智能的个性化学习平台</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-0">&copy; 2024 智能教育系统. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

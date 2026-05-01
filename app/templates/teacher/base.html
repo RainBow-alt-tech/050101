@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="sidebar sticky-top" style="top: 80px;">
+                <div class="text-center mb-4 pb-4 border-bottom">
+                    <div class="avatar-circle large mx-auto mb-3">
+                        {{ (current_user.name or current_user.username)[:1].upper() }}
+                    </div>
+                    <h5 class="mb-1">{{ current_user.name or current_user.username }}</h5>
+                    <span class="badge bg-primary">教师</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <a class="nav-link {% if request.endpoint == 'teacher.dashboard' %}active{% endif %}" 
+                       href="{{ url_for('teacher.dashboard') }}">
+                        <i class="fas fa-tachometer-alt"></i>工作台
+                    </a>
+                    <a class="nav-link {% if 'teacher.courses' in request.endpoint or 'teacher.edit_course' in request.endpoint %}active{% endif %}" 
+                       href="{{ url_for('teacher.courses') }}">
+                        <i class="fas fa-book"></i>课程管理
+                    </a>
+                    <a class="nav-link {% if 'teacher.assignments' in request.endpoint %}active{% endif %}" 
+                       href="{{ url_for('teacher.assignments') }}">
+                        <i class="fas fa-tasks"></i>作业管理
+                    </a>
+                    <a class="nav-link {% if 'teacher.quizzes' in request.endpoint %}active{% endif %}" 
+                       href="{{ url_for('teacher.quizzes') }}">
+                        <i class="fas fa-clipboard-list"></i>测验管理
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'teacher.profile' %}active{% endif %}" 
+                       href="{{ url_for('teacher.profile') }}">
+                        <i class="fas fa-user"></i>个人中心
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <div class="col-lg-9">
+            {% block teacher_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

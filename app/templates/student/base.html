@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="sidebar sticky-top" style="top: 80px;">
+                <div class="text-center mb-4 pb-4 border-bottom">
+                    <div class="avatar-circle large mx-auto mb-3">
+                        {{ (current_user.name or current_user.username)[:1].upper() }}
+                    </div>
+                    <h5 class="mb-1">{{ current_user.name or current_user.username }}</h5>
+                    <span class="badge bg-success">学生</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" 
+                       href="{{ url_for('student.dashboard') }}">
+                        <i class="fas fa-tachometer-alt"></i>学习中心
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'student.my_courses' %}active{% endif %}" 
+                       href="{{ url_for('student.my_courses') }}">
+                        <i class="fas fa-book"></i>我的课程
+                    </a>
+                    <a class="nav-link {% if 'student.assignments' in request.endpoint %}active{% endif %}" 
+                       href="{{ url_for('student.assignments') }}">
+                        <i class="fas fa-tasks"></i>我的作业
+                    </a>
+                    <a class="nav-link {% if 'student.quizzes' in request.endpoint %}active{% endif %}" 
+                       href="{{ url_for('student.quizzes') }}">
+                        <i class="fas fa-clipboard-list"></i>我的测验
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'student.wrong_questions' %}active{% endif %}" 
+                       href="{{ url_for('student.wrong_questions') }}">
+                        <i class="fas fa-exclamation-circle"></i>错题本
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'analysis.student_analysis' %}active{% endif %}" 
+                       href="{{ url_for('analysis.student_analysis') }}">
+                        <i class="fas fa-chart-line"></i>学习分析
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'student.profile' %}active{% endif %}" 
+                       href="{{ url_for('student.profile') }}">
+                        <i class="fas fa-user"></i>个人中心
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <div class="col-lg-9">
+            {% block student_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

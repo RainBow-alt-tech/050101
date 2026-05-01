@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - 智能教育系统{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) if course.thumbnail else 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=' + course.title|urlencode + '%20course%20thumbnail&image_size=square' }}" 
+                         class="img-fluid rounded" alt="{{ course.title }}">
+                </div>
+                <div class="col-md-8">
+                    <div class="mb-2">
+                        <span class="badge-difficulty {{ course.difficulty }}">
+                            {% if course.difficulty == 'beginner' %}初级
+                            {% elif course.difficulty == 'intermediate' %}中级
+                            {% else %}高级{% endif %}
+                        </span>
+                        {% if course.category %}
+                        <span class="badge bg-secondary ms-1">{{ course.category }}</span>
+                        {% endif %}
+                    </div>
+                    <h1 class="h3 mb-3">{{ course.title }}</h1>
+                    <p class="text-muted mb-4">{{ course.description }}</p>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <small class="text-muted">授课教师</small>
+                            <p class="mb-0">
+                                <i class="fas fa-user me-1"></i>{{ course.teacher.name or course.teacher.username }}
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">学习人数</small>
+                            <p class="mb-0">
+                                <i class="fas fa-users me-1"></i>{{ course.enrollments.count() }}人
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">章节数</small>
+                            <p class="mb-0">
+                                <i class="fas fa-list me-1"></i>{{ course.chapters.count() }}章
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">创建时间</small>
+                            <p class="mb-0">
+                                <i class="fas fa-calendar me-1"></i>{{ course.created_at.strftime('%Y-%m-%d') }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if current_user.is_authenticated and current_user.is_student() %}
+                        {% set enrollment = current_user.enrollments.filter_by(course_id=course.id).first() %}
+                        {% if enrollment %}
+                            <a href="{{ url_for('course.learn', course_id=course.id) }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-play me-2"></i>继续学习
+                            </a>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('course.enroll', course_id=course.id) }}" style="display: inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-plus me-2"></i>立即选课
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% elif not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>登录后选课
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>课程章节</h5>
+                </div>
+                <div class="card-body">
+                    {% if chapters %}
+                    <ul class="chapter-list">
+                        {% for chapter in chapters %}
+                        <li class="chapter-list-item">
+                            <div class="chapter-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ chapter.title }}</h6>
+                                {% if chapter.description %}
+                                <small class="text-muted">{{ chapter.description|truncate(50, True) }}</small>
+                                {% endif %}
+                            </div>
+                            {% if current_user.is_authenticated and current_user.is_student() %}
+                                {% set enrollment = current_user.enrollments.filter_by(course_id=course.id).first() %}
+                                {% if enrollment %}
+                                <a href="{{ url_for('course.study_chapter', chapter_id=chapter.id) }}" class="btn btn-sm btn-primary">
+                                    学习
+                                </a>
+                                {% endif %}
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-list"></i>
+                        <h4>暂无章节</h4>
+                        <p>课程正在筹备中，请稍后再来</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>课程简介</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ course.description or '暂无课程简介' }}</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chalkboard-teacher me-2"></i>授课教师</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-circle me-3">
+                            {{ (course.teacher.name or course.teacher.username)[:1].upper() }}
+                        </div>
+                        <div>
+                            <h6 class="mb-1">{{ course.teacher.name or course.teacher.username }}</h6>
+                            <small class="text-muted">教师</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
