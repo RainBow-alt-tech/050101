@@ -1,7 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
+
+def get_utc_now():
+    return datetime.now(timezone.utc)
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -13,7 +16,7 @@ class User(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False)
     name = db.Column(db.String(64))
     avatar = db.Column(db.String(200), default='default_avatar.png')
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
     last_login = db.Column(db.DateTime)
     
     courses_taught = db.relationship('Course', backref='teacher', lazy='dynamic')
@@ -45,10 +48,10 @@ class Course(db.Model):
     category = db.Column(db.String(50))
     difficulty = db.Column(db.String(20), default='beginner')
     teacher_id = db.Column(db.Integer, db.ForeignKey('users.id'))
-    thumbnail = db.Column(db.String(200), default='default_course.png')
+    thumbnail = db.Column(db.String(200))
     is_published = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
+    updated_at = db.Column(db.DateTime, default=get_utc_now, onupdate=get_utc_now)
     
     chapters = db.relationship('Chapter', backref='course', lazy='dynamic', cascade='all, delete-orphan')
     enrollments = db.relationship('Enrollment', backref='course', lazy='dynamic', cascade='all, delete-orphan')
@@ -66,7 +69,7 @@ class Chapter(db.Model):
     content = db.Column(db.Text)
     video_url = db.Column(db.String(200))
     document_url = db.Column(db.String(200))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
     
     study_records = db.relationship('StudyRecord', backref='chapter', lazy='dynamic')
 
@@ -76,9 +79,9 @@ class Enrollment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'))
-    enrolled_at = db.Column(db.DateTime, default=datetime.utcnow)
+    enrolled_at = db.Column(db.DateTime, default=get_utc_now)
     progress = db.Column(db.Float, default=0.0)
-    last_accessed = db.Column(db.DateTime, default=datetime.utcnow)
+    last_accessed = db.Column(db.DateTime, default=get_utc_now)
 
 class StudyRecord(db.Model):
     __tablename__ = 'study_records'
@@ -88,8 +91,9 @@ class StudyRecord(db.Model):
     chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'))
     study_duration = db.Column(db.Integer, default=0)
     is_completed = db.Column(db.Boolean, default=False)
+    first_studied = db.Column(db.DateTime, default=get_utc_now)
     completed_at = db.Column(db.DateTime)
-    last_studied = db.Column(db.DateTime, default=datetime.utcnow)
+    last_studied = db.Column(db.DateTime, default=get_utc_now, onupdate=get_utc_now)
 
 class Assignment(db.Model):
     __tablename__ = 'assignments'
@@ -102,7 +106,8 @@ class Assignment(db.Model):
     file_url = db.Column(db.String(200))
     due_date = db.Column(db.DateTime)
     max_score = db.Column(db.Integer, default=100)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
+    updated_at = db.Column(db.DateTime, default=get_utc_now, onupdate=get_utc_now)
     
     submissions = db.relationship('AssignmentSubmission', backref='assignment', lazy='dynamic')
 
@@ -114,11 +119,12 @@ class AssignmentSubmission(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     file_url = db.Column(db.String(200))
     content = db.Column(db.Text)
-    submitted_at = db.Column(db.DateTime, default=datetime.utcnow)
+    submitted_at = db.Column(db.DateTime, default=get_utc_now)
     score = db.Column(db.Float)
     feedback = db.Column(db.Text)
     graded_at = db.Column(db.DateTime)
     is_late = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
 
 class Quiz(db.Model):
     __tablename__ = 'quizzes'
@@ -131,7 +137,8 @@ class Quiz(db.Model):
     time_limit = db.Column(db.Integer)
     max_score = db.Column(db.Integer, default=100)
     is_published = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
+    updated_at = db.Column(db.DateTime, default=get_utc_now, onupdate=get_utc_now)
     
     questions = db.relationship('Question', backref='quiz', lazy='dynamic', cascade='all, delete-orphan')
     attempts = db.relationship('QuizAttempt', backref='quiz', lazy='dynamic')
@@ -149,6 +156,8 @@ class Question(db.Model):
     points = db.Column(db.Integer, default=10)
     order = db.Column(db.Integer, default=0)
     knowledge_point = db.Column(db.String(100))
+    created_at = db.Column(db.DateTime, default=get_utc_now)
+    updated_at = db.Column(db.DateTime, default=get_utc_now, onupdate=get_utc_now)
 
 class QuizAttempt(db.Model):
     __tablename__ = 'quiz_attempts'
@@ -158,8 +167,9 @@ class QuizAttempt(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     score = db.Column(db.Float)
     total_time = db.Column(db.Integer)
-    started_at = db.Column(db.DateTime, default=datetime.utcnow)
+    started_at = db.Column(db.DateTime, default=get_utc_now)
     submitted_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
     
     answers = db.relationship('QuizAnswer', backref='attempt', lazy='dynamic', cascade='all, delete-orphan')
 
@@ -172,6 +182,7 @@ class QuizAnswer(db.Model):
     student_answer = db.Column(db.Text)
     is_correct = db.Column(db.Boolean)
     points_earned = db.Column(db.Float, default=0)
+    answered_at = db.Column(db.DateTime, default=get_utc_now)
 
 class WrongQuestion(db.Model):
     __tablename__ = 'wrong_questions'
@@ -183,8 +194,8 @@ class WrongQuestion(db.Model):
     correct_answer = db.Column(db.Text)
     attempt_count = db.Column(db.Integer, default=1)
     is_mastered = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    last_reviewed = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
+    last_reviewed = db.Column(db.DateTime, default=get_utc_now, onupdate=get_utc_now)
 
 class Notification(db.Model):
     __tablename__ = 'notifications'
@@ -195,5 +206,5 @@ class Notification(db.Model):
     message = db.Column(db.Text)
     notification_type = db.Column(db.String(20))
     is_read = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
     read_at = db.Column(db.DateTime)

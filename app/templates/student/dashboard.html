@@ -59,8 +59,14 @@
                     {% for course in courses[:4] %}
                     <div class="col-md-6 mb-4">
                         <div class="card course-card h-100">
-                            <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) if course.thumbnail else 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=' + course.title|urlencode + '%20course%20thumbnail&image_size=square' }}" 
+                            {% if course.thumbnail %}
+                            <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) }}" 
                                  class="card-img-top" alt="{{ course.title }}">
+                            {% else %}
+                            <div class="default-course-image">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            {% endif %}
                             <div class="card-body">
                                 <h6 class="card-title">{{ course.title }}</h6>
                                 <small class="text-muted">

@@ -470,6 +470,55 @@ main {
     color: var(--danger-color);
 }
 
+.default-course-image {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 180px;
+    width: 100%;
+}
+
+.default-course-image i {
+    font-size: 4rem;
+    color: white;
+    opacity: 0.8;
+}
+
+.default-hero-image {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    border-radius: 12px;
+}
+
+.default-hero-image i {
+    font-size: 8rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.pagination-container {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.pagination-container .pagination {
+    justify-content: center;
+    margin: 0;
+}
+
+.pagination-container .page-item .page-link {
+    border-radius: 8px;
+    margin: 0 2px;
+}
+
+.pagination-container .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--primary-color), #2563eb);
+    border-color: var(--primary-color);
+}
+
 @media (max-width: 768px) {
     .hero-section h1 {
         font-size: 2rem;
@@ -487,5 +536,13 @@ main {
         position: static;
         margin-bottom: 20px;
         text-align: center;
+    }
+    
+    .default-hero-image {
+        min-height: 200px;
+    }
+    
+    .default-hero-image i {
+        font-size: 5rem;
     }
 }

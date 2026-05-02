@@ -1,4 +1,5 @@
 import os
+from datetime import timezone
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
@@ -9,6 +10,16 @@ class Config:
     
     UPLOAD_FOLDER = 'uploads'
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024
+    
+    MAX_IMAGE_SIZE = 5 * 1024 * 1024
+    MAX_DOCUMENT_SIZE = 20 * 1024 * 1024
+    
+    ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif'}
+    ALLOWED_DOCUMENT_EXTENSIONS = {'.pdf', '.doc', '.docx', '.ppt', '.pptx', '.zip', '.rar'}
+    
+    PAGE_SIZE = 20
+    
+    TIMEZONE = timezone.utc
     
     MAIL_SERVER = 'smtp.gmail.com'
     MAIL_PORT = 587

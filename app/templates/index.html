@@ -23,8 +23,9 @@
                 </div>
             </div>
             <div class="col-lg-6 d-none d-lg-block">
-                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20online%20education%20platform%20with%20students%20learning%20on%20laptops%20colorful%20illustration&image_size=landscape_16_9" 
-                     alt="在线教育" class="img-fluid rounded shadow-lg">
+                <div class="default-hero-image shadow-lg">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
             </div>
         </div>
     </div>
@@ -69,8 +70,14 @@
             {% for course in courses %}
             <div class="col-md-4 mb-4">
                 <div class="card course-card h-100">
-                    <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) if course.thumbnail else 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=' + course.title|urlencode + '%20course%20thumbnail&image_size=square' }}" 
+                    {% if course.thumbnail %}
+                    <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) }}" 
                          class="card-img-top" alt="{{ course.title }}">
+                    {% else %}
+                    <div class="default-course-image">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    {% endif %}
                     <div class="card-body d-flex flex-column">
                         <div class="mb-2">
                             <span class="badge-difficulty {{ course.difficulty }}">
@@ -135,8 +142,9 @@
                 </div>
             </div>
             <div class="col-lg-6">
-                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=data%20visualization%20charts%20learning%20analytics%20dashboard%20modern%20design&image_size=landscape_4_3" 
-                     alt="数据分析" class="img-fluid rounded shadow-lg">
+                <div class="default-hero-image shadow-lg" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(5, 150, 105, 0.3) 100%);">
+                    <i class="fas fa-chart-line"></i>
+                </div>
             </div>
         </div>
     </div>

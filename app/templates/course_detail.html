@@ -8,8 +8,14 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
-                    <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) if course.thumbnail else 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=' + course.title|urlencode + '%20course%20thumbnail&image_size=square' }}" 
+                    {% if course.thumbnail %}
+                    <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) }}" 
                          class="img-fluid rounded" alt="{{ course.title }}">
+                    {% else %}
+                    <div class="default-course-image rounded" style="height: auto; min-height: 200px;">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    {% endif %}
                 </div>
                 <div class="col-md-8">
                     <div class="mb-2">
