@@ -1,0 +1,162 @@
+{% extends "student/base.html" %}
+
+{% block title %}学习中心 - 智能教育系统{% endblock %}
+
+{% block student_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">学习中心</h2>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="dashboard-stat">
+            <div class="stat-icon primary">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-value">{{ courses|length }}</div>
+            <div class="stat-label">在学课程</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="dashboard-stat">
+            <div class="stat-icon success">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value">{{ (total_study_time / 60)|round(1) }}</div>
+            <div class="stat-label">本周学习（小时）</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="dashboard-stat">
+            <div class="stat-icon warning">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="stat-value">{{ pending_assignments|length }}</div>
+            <div class="stat-label">待交作业</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="dashboard-stat">
+            <div class="stat-icon danger">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="stat-value">{{ wrong_questions_count }}</div>
+            <div class="stat-label">待复习错题</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-book me-2"></i>我的课程</h5>
+                <a href="{{ url_for('student.my_courses') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if courses %}
+                <div class="row">
+                    {% for course in courses[:4] %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card course-card h-100">
+                            {% if course.thumbnail %}
+                            <img src="{{ url_for('static', filename='uploads/courses/' + course.thumbnail) }}" 
+                                 class="card-img-top" alt="{{ course.title }}">
+                            {% else %}
+                            <div class="default-course-image">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">{{ course.title }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>{{ course.teacher.name or course.teacher.username }}
+                                </small>
+                                <div class="mt-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small>学习进度</small>
+                                        <small class="fw-bold">{{ course_progress.get(course.id, 0) }}%</small>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ course_progress.get(course.id, 0) }}%"
+                                             aria-valuenow="{{ course_progress.get(course.id, 0) }}" 
+                                             aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('course.learn', course_id=course.id) }}" class="btn btn-primary btn-sm w-100 mt-3">
+                                    继续学习
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-book"></i>
+                    <h4>还没有选择课程</h4>
+                    <p>去课程中心挑选感兴趣的课程吧</p>
+                    <a href="{{ url_for('main.courses') }}" class="btn btn-primary">浏览课程</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        {% if pending_assignments %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>待交作业</h5>
+            </div>
+            <div class="card-body">
+                {% for assignment in pending_assignments[:5] %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <strong>{{ assignment.title }}</strong>
+                        <br>
+                        <small class="text-muted">
+                            <i class="fas fa-book me-1"></i>{{ assignment.course.title }}
+                        </small>
+                        <br>
+                        {% if assignment.due_date %}
+                        <small class="{% if assignment.due_date < now %}text-danger{% else %}text-warning{% endif %}">
+                            <i class="fas fa-clock me-1"></i>截止: {{ assignment.due_date.strftime('%m-%d %H:%M') }}
+                        </small>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('student.submit_assignment', assignment_id=assignment.id) }}" class="btn btn-sm btn-primary">
+                        提交
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('main.courses') }}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>浏览课程
+                    </a>
+                    <a href="{{ url_for('student.my_courses') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-list me-2"></i>我的课程
+                    </a>
+                    <a href="{{ url_for('analysis.student_analysis') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-line me-2"></i>学习分析
+                    </a>
+                    <a href="{{ url_for('student.wrong_questions') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-exclamation-circle me-2"></i>错题本
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
